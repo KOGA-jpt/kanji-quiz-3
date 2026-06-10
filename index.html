@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語彙カードと読みクイズ（クマ被害）</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#fff;--text:#1f2937;--sub:#6b7280;--accent:#2563eb;--border:#dbe3f0;--soft:#f8fbff;--ok:#15803d;--ng:#b91c1c}
+    *{box-sizing:border-box} body{margin:0;font-family:"Yu Gothic","Meiryo",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+    .wrap{max-width:960px;margin:0 auto;padding:20px}.card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.06);padding:22px;margin-bottom:18px}
+    h1,h2{margin-top:0}.sub{color:var(--sub);font-size:.98rem}.tabs,.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button,input,select{font:inherit}.tabBtn,button{border:none;border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:700}.tabBtn.active,.primary{background:var(--accent);color:#fff}.tabBtn:not(.active),.secondary{background:#e5ecf8;color:#1e3a8a}.ghost{background:#eef2f7;color:#334155}
+    .panel{display:block}.hidden{display:none !important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vocabGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}@media(max-width:700px){.grid,.vocabGrid{grid-template-columns:1fr}.question{font-size:2rem}}
+    label{display:block;font-weight:700;margin-bottom:6px} input,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+    .vocabItem{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff}.vocabHeader{width:100%;text-align:left;background:var(--soft);color:var(--text);border-radius:0;padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:1.1rem}.vocabHeader span:last-child{color:var(--sub);font-size:.95rem}
+    .vocabBody{display:none;padding:16px;border-top:1px solid var(--border)}.vocabItem.open .vocabBody{display:block}.meaningBlock{margin-bottom:10px}.meaningLabel{font-weight:700;color:#1e3a8a;margin-bottom:2px}
+    .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-size:.95rem}.questionBox{text-align:center;padding:16px 10px;background:#f8fbff;border:1px solid #dceaff;border-radius:18px;margin:18px 0}.questionLabel{color:var(--sub);font-size:.95rem;margin-bottom:8px}.question{font-size:2.5rem;font-weight:800;letter-spacing:.06em}
+    .feedback{margin:10px 0 14px;padding:14px;border-radius:14px;font-weight:700;display:none}.ok{background:#ecfdf3;color:var(--ok);border:1px solid #bbf7d0;display:block}.ng{background:#fef2f2;color:var(--ng);border:1px solid #fecaca;display:block}.score{font-size:1.2rem;font-weight:800;margin:6px 0 10px}.resultList{padding-left:1.2em}.muted{color:var(--sub);font-size:.92rem}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>語彙カードと読みクイズ（クマ被害）</h1>
+    <div class="sub">語彙をタップすると、読み方と意味が開きます。上のボタンで語彙カードと読みクイズを切り替えられます。</div>
+    <div class="tabs">
+      <button class="tabBtn active" data-target="vocabPanel">語彙を見る</button>
+      <button class="tabBtn" data-target="quizPanel">読みクイズをする</button>
+    </div>
+  </div>
+
+  <div class="panel" id="vocabPanel">
+    <div class="card">
+      <h2>語彙カード</h2>
+      <div class="sub">単語をタップすると、読み・やさしい日本語・中国語・ベトナム語・ネパール語・シンハラ語・英語が表示されます。</div>
+      <label for="searchInput">語彙検索</label>
+      <input id="searchInput" type="text" placeholder="漢字・読み・意味で検索" />
+      <div class="controls">
+        <button class="secondary" id="openAllBtn">全部ひらく</button>
+        <button class="ghost" id="closeAllBtn">全部とじる</button>
+      </div>
+      <div class="vocabGrid" id="vocabGrid"></div>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="quizPanel">
+    <div class="card">
+      <h2>読みクイズ</h2>
+      <div class="grid">
+        <div><label for="studentId">学籍番号</label><input id="studentId" type="text" placeholder="例：20260001" /></div>
+        <div><label for="studentName">名前</label><input id="studentName" type="text" placeholder="例：すずき はなこ" /></div>
+      </div>
+      <div class="grid" style="margin-top:12px;">
+        <div><label for="questionCount">問題数</label><select id="questionCount"><option value="10">10問</option><option value="20">20問</option><option value="50">50問</option></select></div>
+        <div><label for="mode">出題方法</label><select id="mode"><option value="random">ランダム</option><option value="fixed">1番から順番</option></select></div>
+      </div>
+      <div class="controls"><button class="primary" id="startBtn">はじめる</button></div>
+    </div>
+
+    <div class="card hidden" id="quizCard">
+      <div class="meta"><div id="studentInfo">学籍番号：　／　名前：</div><div id="progress">第1問</div></div>
+      <div class="questionBox"><div class="questionLabel">次のことばの読みを、ひらがなで答えましょう。</div><div class="question" id="questionText">深刻</div></div>
+      <label for="answerInput">こたえ</label>
+      <div class="feedback" id="feedback"></div>
+      <input id="answerInput" type="text" placeholder="ひらがなで入力" autocomplete="off" />
+      <div class="muted">※ ひらがなで入力してください。</div>
+      <div class="controls"><button class="primary" id="checkBtn">答え合わせ</button><button class="secondary" id="hintBtn">ヒント</button><button class="secondary" id="showAnswerBtn">答えを見る</button><button class="secondary hidden" id="nextBtn">次の問題へ</button><button class="ghost" id="restartBtn">最初に戻る</button></div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <h2>結果</h2>
+      <div id="resultStudent"></div>
+      <div class="score" id="scoreText"></div>
+      <div class="muted">まちがえた問題は下で確認できます。</div>
+      <ol class="resultList" id="mistakeList"></ol>
+      <div class="controls"><button class="primary" id="retryWrongBtn">まちがえた問題だけもう一度</button><button class="secondary" id="newQuizBtn">新しくやり直す</button></div>
+    </div>
+  </div>
+</div>
+<script>
+const WORDS = [
+{kanji:"深刻",reading:"しんこく",jp:"問題がとても重く、大変なようす。",zh:"严重",vi:"nghiêm trọng",ne:"गम्भीर",si:"බරපතළ",en:"serious; grave"},
+{kanji:"山奥",reading:"やまおく",jp:"山のずっと中のほう。",zh:"深山，山里深处",vi:"vùng sâu trong núi",ne:"पहाडको भित्री भाग",si:"කඳු අභ්‍යන්තරය",en:"deep in the mountains"},
+{kanji:"登山道",reading:"とざんどう",jp:"山に登るための道。",zh:"登山道",vi:"đường leo núi",ne:"पर्वतारोहण बाटो",si:"කඳු නැගීමේ මාර්ගය",en:"mountain trail"},
+{kanji:"山菜採り",reading:"さんさいとり",jp:"山にある食べられる草や植物を取ること。",zh:"采山菜",vi:"hái rau rừng",ne:"जङ्गली साग टिप्नु",si:"වනයේ කෑ හැකි පැළෑටි එකතු කිරීම",en:"picking edible wild plants"},
+{kanji:"市街地",reading:"しがいち",jp:"町や市の建物が多く集まっている場所。",zh:"市区，市街地",vi:"khu đô thị",ne:"सहरी क्षेत्र",si:"නාගරික ප්‍රදේශය",en:"urban area"},
+{kanji:"目撃",reading:"もくげき",jp:"実際にその場で見ること。",zh:"目击",vi:"chứng kiến",ne:"आँखैले देख्नु",si:"සෘජුව දැකීම",en:"witnessing; sighting"},
+{kanji:"山間部",reading:"さんかんぶ",jp:"山に囲まれた地域。",zh:"山区",vi:"vùng núi",ne:"पर्वतीय क्षेत्र",si:"කඳුකර ප්‍රදේශය",en:"mountainous area"},
+{kanji:"地域社会",reading:"ちいきしゃかい",jp:"その地域で生活する人たちの集まり。",zh:"地区社会，地方社会",vi:"cộng đồng địa phương",ne:"स्थानीय समाज",si:"ප්‍රාදේශීය සමාජය",en:"local community"},
+{kanji:"環境省",reading:"かんきょうしょう",jp:"環境を守ることなどを担当する国の役所。",zh:"环境省",vi:"Bộ Môi trường",ne:"पर्यावरण मन्त्रालय",si:"පරිසර අමාත්‍යාංශය",en:"Ministry of the Environment"},
+{kanji:"速報値",reading:"そくほうち",jp:"正式決定の前に早く知らせる数字。",zh:"快报数值",vi:"số liệu sơ bộ",ne:"प्रारम्भिक आँकडा",si:"ඉක්මන් ප්‍රකාශිත අගය",en:"preliminary figure"},
+{kanji:"人的被害",reading:"じんてきひがい",jp:"人がけがをしたり、亡くなったりする被害。",zh:"人员伤害",vi:"thiệt hại về người",ne:"मानवीय क्षति",si:"මනුෂ්‍ය හානි",en:"human casualties"},
+{kanji:"死亡",reading:"しぼう",jp:"死ぬこと。",zh:"死亡",vi:"tử vong",ne:"मृत्यु",si:"මරණය",en:"death"},
+{kanji:"過去最多",reading:"かこさいた",jp:"これまででいちばん多いこと。",zh:"历史最多",vi:"cao nhất từ trước đến nay",ne:"अहिलेसम्मकै सबैभन्दा धेरै",si:"ඉතිහාසයේ වැඩිම",en:"highest on record"},
+{kanji:"上回る",reading:"うわまわる",jp:"それより多くなる。高くなる。",zh:"超过",vi:"vượt qua",ne:"नाघ्नु; बढी हुनु",si:"ඉක්මවා යාම",en:"exceed; surpass"},
+{kanji:"東北地方",reading:"とうほくちほう",jp:"日本の北東部の地域。",zh:"东北地方",vi:"vùng Đông Bắc",ne:"तोहोकु क्षेत्र",si:"තෝහොකු ප්‍රදේශය",en:"Tohoku region"},
+{kanji:"集中する",reading:"しゅうちゅうする",jp:"一つの場所や時期に多く集まる。",zh:"集中",vi:"tập trung",ne:"केन्द्रित हुनु",si:"එක් තැනකට එකතු වීම",en:"concentrate; cluster"},
+{kanji:"出没",reading:"しゅつぼつ",jp:"あちらこちらに現れること。",zh:"出没",vi:"xuất hiện",ne:"जताततै देखा पर्नु",si:"අතරින් අතර පෙනී සිටීම",en:"appearance; frequent sightings"},
+{kanji:"件数",reading:"けんすう",jp:"起こったことの数。",zh:"件数",vi:"số vụ",ne:"घटनाको संख्या",si:"සිද්ධි ගණන",en:"number of cases"},
+{kanji:"自治体",reading:"じちたい",jp:"県や市や町などの地方公共団体。",zh:"地方自治体",vi:"chính quyền địa phương",ne:"स्थानीय निकाय",si:"පළාත් පාලන ආයතනය",en:"local government"},
+{kanji:"対策",reading:"たいさく",jp:"問題を解決したり防いだりするための方法。",zh:"对策",vi:"biện pháp đối phó",ne:"उपाय; प्रतिरोधात्मक कदम",si:"ප්‍රතිකාරක ක්‍රියාමාර්ග",en:"countermeasure; measure"},
+{kanji:"捕獲",reading:"ほかく",jp:"動物などをつかまえること。",zh:"捕获",vi:"bắt giữ",ne:"समात्नु; नियन्त्रणमा लिनु",si:"අල්ලා ගැනීම",en:"capture"},
+{kanji:"統計",reading:"とうけい",jp:"数を集めてまとめた資料や数字。",zh:"统计",vi:"thống kê",ne:"तथ्याङ्क",si:"සංඛ්‍යාලේඛන",en:"statistics"},
+{kanji:"個体数",reading:"こたいすう",jp:"ある動物が何頭いるかという数。",zh:"个体数量",vi:"số lượng cá thể",ne:"व्यक्तिगत जनावरको संख्या",si:"පුද්ගල සතුන්ගේ සංඛ්‍යාව",en:"population size; number of individuals"},
+{kanji:"鳥獣保護管理法",reading:"ちょうじゅうほごかんりほう",jp:"野生の鳥や動物を守り、管理するための法律。",zh:"鸟兽保护管理法",vi:"Luật Bảo vệ và Quản lý Chim thú Hoang dã",ne:"वन्यजन्तु संरक्षण तथा व्यवस्थापन कानुन",si:"වනජීවී ආරක්ෂා හා කළමනාකරණ නීතිය",en:"Wildlife Protection and Management Act"},
+{kanji:"指定管理鳥獣",reading:"していかんりちょうじゅう",jp:"国が特に管理の対象と決めた野生動物。",zh:"指定管理鸟兽",vi:"động vật hoang dã được chỉ định quản lý",ne:"निर्दिष्ट व्यवस्थापन वन्यजन्तु",si:"නිශ්චිතව කළමනාකරණයට නියමිත වනජීවී",en:"designated wildlife for management"},
+{kanji:"保護",reading:"ほご",jp:"守ること。",zh:"保护",vi:"bảo vệ",ne:"संरक्षण",si:"ආරක්ෂාව",en:"protection"},
+{kanji:"ガイドライン",reading:"がいどらいん",jp:"行動や判断のための基本的な考え方。",zh:"指导方针",vi:"hướng dẫn",ne:"मार्गनिर्देशन",si:"මාර්ගෝපදේශය",en:"guideline"},
+{kanji:"改定",reading:"かいてい",jp:"決まりや内容を直して変えること。",zh:"修订",vi:"sửa đổi",ne:"संशोधन",si:"සංශෝධනය",en:"revision"},
+{kanji:"方針",reading:"ほうしん",jp:"これからどう進めるかという考え。",zh:"方针",vi:"phương châm, chính sách",ne:"नीति; दिशा",si:"ප්‍රතිපත්තිය",en:"policy; course of action"},
+{kanji:"猟銃",reading:"りょうじゅう",jp:"動物をとるために使う銃。",zh:"猎枪",vi:"súng săn",ne:"शिकार बन्दुक",si:"දඩයම් තුවක්කුව",en:"hunting rifle"},
+{kanji:"緊急銃猟",reading:"きんきゅうじゅうりょう",jp:"危険なときに急いで行う銃による猟。",zh:"紧急枪猎",vi:"săn bắn khẩn cấp bằng súng",ne:"आपत्कालीन बन्दुक शिकार",si:"හදිසි තුවක්කු දඩයම",en:"emergency firearm hunting"},
+{kanji:"整備",reading:"せいび",jp:"必要なものを整えて使えるようにすること。",zh:"整备，完善",vi:"chuẩn bị, hoàn thiện",ne:"व्यवस्था मिलाउनु; तयारी गर्नु",si:"සකස් කිරීම; යථා තත්ත්වයට ගෙන ඒම",en:"preparation; development"},
+{kanji:"政府",reading:"せいふ",jp:"国を動かすしくみや組織。",zh:"政府",vi:"chính phủ",ne:"सरकार",si:"රජය",en:"government"},
+{kanji:"ロードマップ",reading:"ろーどまっぷ",jp:"目標までの進め方を段階的に示した計画。",zh:"路线图",vi:"lộ trình",ne:"कार्ययोजना; मार्गचित्र",si:"මාර්ගසටහන",en:"roadmap"},
+{kanji:"生態系",reading:"せいたいけい",jp:"生き物どうしや自然がつながって成り立つしくみ。",zh:"生态系统",vi:"hệ sinh thái",ne:"पारिस्थितिक प्रणाली",si:"පරිසර පද්ධතිය",en:"ecosystem"},
+{kanji:"支える",reading:"ささえる",jp:"成り立つように助ける。",zh:"支撑",vi:"hỗ trợ, nâng đỡ",ne:"समर्थन गर्नु",si:"ආධාර වීම; තබාගැනීම",en:"support; sustain"},
+{kanji:"野生動物",reading:"やせいどうぶつ",jp:"自然の中で生きている動物。",zh:"野生动物",vi:"động vật hoang dã",ne:"वन्यजन्तु",si:"වනයේ ජීවත් වන සත්ව",en:"wild animal"},
+{kanji:"生活圏",reading:"せいかつけん",jp:"人がふだん生活している場所の範囲。",zh:"生活圈",vi:"phạm vi sinh hoạt",ne:"बसोबास क्षेत्र",si:"ජීවන වටපිටාව",en:"living area; human habitation zone"},
+{kanji:"生息域",reading:"せいそくいき",jp:"動物が生きている場所の範囲。",zh:"栖息地范围",vi:"phạm vi sinh sống",ne:"वासस्थान क्षेत्र",si:"වාසස්ථාන ප්‍රදේශය",en:"habitat range"},
+{kanji:"棲み分け",reading:"すみわけ",jp:"同じ場所で争わないように、生活する場所を分けること。",zh:"划分栖息范围，共处分区",vi:"phân chia khu sinh sống",ne:"बसोबास क्षेत्र छुट्याएर बस्नु",si:"වාස ප්‍රදේශ වෙන්කර ජීවත් වීම",en:"zoning; separation of habitats"},
+{kanji:"行政",reading:"ぎょうせい",jp:"国や地方自治体が行う仕事やしくみ。",zh:"行政",vi:"hành chính",ne:"प्रशासन",si:"පරිපාලනය",en:"administration"},
+{kanji:"研究機関",reading:"けんきゅうきかん",jp:"研究を行う大学や施設など。",zh:"研究机构",vi:"cơ quan nghiên cứu",ne:"अनुसन्धान संस्था",si:"පර්යේෂණ ආයතනය",en:"research institution"},
+{kanji:"連携",reading:"れんけい",jp:"関係する人や組織が協力して進めること。",zh:"合作，联携",vi:"phối hợp, liên kết",ne:"समन्वय; सहकार्य",si:"සම්බන්ධ වී එක්ව ක්‍රියා කිරීම",en:"cooperation; coordination"},
+{kanji:"人里",reading:"ひとざと",jp:"人が住んでいる村や家のある場所。",zh:"有人居住区，村落",vi:"khu dân cư, làng xóm",ne:"मानिस बसोबास गर्ने बस्ती",si:"මිනිසුන් වසන ගම්මාන",en:"human settlement; inhabited area"},
+{kanji:"ドングリ",reading:"どんぐり",jp:"ならなどの木になる実。",zh:"橡子",vi:"quả sồi",ne:"ओकको फल",si:"ඕක් ගෙඩිය",en:"acorn"},
+{kanji:"集落",reading:"しゅうらく",jp:"家が集まってできている小さな村。",zh:"聚落，村落",vi:"xóm, làng nhỏ",ne:"बस्ती",si:"කුඩා ගම්බද පදිංචි කලාපය",en:"settlement; hamlet"},
+{kanji:"放置",reading:"ほうち",jp:"そのままにしておくこと。",zh:"放置",vi:"để mặc, bỏ mặc",ne:"छोडेर राख्नु",si:"අත්හැර දමා තැබීම",en:"leaving unattended"},
+{kanji:"収穫",reading:"しゅうかく",jp:"作物や果物を取り入れること。",zh:"收获",vi:"thu hoạch",ne:"कटनी; बाली उठाउनु",si:"අස්වැන්න නෙළීම",en:"harvest"},
+{kanji:"共存",reading:"きょうぞん",jp:"いっしょに安全に生きていくこと。",zh:"共存",vi:"cùng tồn tại",ne:"सहअस्तित्व",si:"සහජීවනය",en:"coexistence"},
+{kanji:"排除",reading:"はいじょ",jp:"中から取りのぞくこと。",zh:"排除",vi:"loại bỏ",ne:"हटाउनु; बाहिर निकाल्नु",si:"ඉවත් කිරීම",en:"elimination; exclusion"}
+];
+
+const tabBtns=document.querySelectorAll('.tabBtn');
+const panels=document.querySelectorAll('.panel');
+tabBtns.forEach(btn=>btn.addEventListener('click',()=>{tabBtns.forEach(b=>b.classList.remove('active'));btn.classList.add('active');panels.forEach(p=>p.classList.add('hidden'));const target=document.getElementById(btn.dataset.target);target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});}));
+
+const vocabGrid=document.getElementById('vocabGrid');
+function renderVocab(list){
+  vocabGrid.innerHTML='';
+  list.forEach((w,i)=>{
+    const div=document.createElement('div');
+    div.className='vocabItem';
+    div.innerHTML=`<button class="vocabHeader" type="button"><span>${i+1}. ${w.kanji}</span><span>タップでひらく</span></button><div class="vocabBody"><div class="meaningBlock"><div class="meaningLabel">読み</div><div>${w.reading}</div></div><div class="meaningBlock"><div class="meaningLabel">やさしい日本語</div><div>${w.jp}</div></div><div class="meaningBlock"><div class="meaningLabel">中国語</div><div>${w.zh}</div></div><div class="meaningBlock"><div class="meaningLabel">ベトナム語</div><div>${w.vi}</div></div><div class="meaningBlock"><div class="meaningLabel">ネパール語</div><div>${w.ne}</div></div><div class="meaningBlock"><div class="meaningLabel">シンハラ語</div><div>${w.si}</div></div><div class="meaningBlock"><div class="meaningLabel">英語</div><div>${w.en}</div></div></div>`;
+    div.querySelector('.vocabHeader').addEventListener('click',()=>div.classList.toggle('open'));
+    vocabGrid.appendChild(div);
+  });
+}
+renderVocab(WORDS);
+document.getElementById('searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const filtered=WORDS.filter(w=>Object.values(w).some(v=>String(v).toLowerCase().includes(q)));renderVocab(filtered);});
+document.getElementById('openAllBtn').addEventListener('click',()=>document.querySelectorAll('.vocabItem').forEach(x=>x.classList.add('open')));
+document.getElementById('closeAllBtn').addEventListener('click',()=>document.querySelectorAll('.vocabItem').forEach(x=>x.classList.remove('open')));
+
+const startBtn=document.getElementById('startBtn'),quizCard=document.getElementById('quizCard'),resultCard=document.getElementById('resultCard'),questionText=document.getElementById('questionText'),progress=document.getElementById('progress'),answerInput=document.getElementById('answerInput'),checkBtn=document.getElementById('checkBtn'),hintBtn=document.getElementById('hintBtn'),showAnswerBtn=document.getElementById('showAnswerBtn'),nextBtn=document.getElementById('nextBtn'),restartBtn=document.getElementById('restartBtn'),feedback=document.getElementById('feedback'),studentInfo=document.getElementById('studentInfo'),resultStudent=document.getElementById('resultStudent'),scoreText=document.getElementById('scoreText'),mistakeList=document.getElementById('mistakeList'),retryWrongBtn=document.getElementById('retryWrongBtn'),newQuizBtn=document.getElementById('newQuizBtn');
+let quizItems=[],currentIndex=0,score=0,checked=false,mistakes=[],hintUsed=false,answerShown=false;
+function shuffle(a){const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
+function normalize(t){return (t||'').trim().replace(/\s+/g,'')}
+function buildQuiz(items){quizItems=items;currentIndex=0;score=0;checked=false;mistakes=[];hintUsed=false;answerShown=false;resultCard.classList.add('hidden');quizCard.classList.remove('hidden');renderQuestion();answerInput.focus()}
+function startQuizFromSettings(){const sid=document.getElementById('studentId').value.trim(),sname=document.getElementById('studentName').value.trim(),count=Number(document.getElementById('questionCount').value),mode=document.getElementById('mode').value;studentInfo.textContent=`学籍番号：${sid||'未入力'}　／　名前：${sname||'未入力'}`;resultStudent.textContent=studentInfo.textContent;let items=mode==='random'?shuffle(WORDS):[...WORDS];buildQuiz(items.slice(0,count))}
+function renderQuestion(){const item=quizItems[currentIndex];questionText.textContent=item.kanji;progress.textContent=`第${currentIndex+1}問 / ${quizItems.length}`;answerInput.value='';checked=false;hintUsed=false;answerShown=false;feedback.className='feedback';feedback.textContent='';nextBtn.classList.add('hidden');checkBtn.disabled=false;hintBtn.disabled=false;showAnswerBtn.disabled=false;checkBtn.classList.remove('hidden');hintBtn.classList.remove('hidden');showAnswerBtn.classList.remove('hidden')}
+function checkAnswer(){if(checked)return;const item=quizItems[currentIndex],user=normalize(answerInput.value),correct=normalize(item.reading);if(!user){feedback.className='feedback ng';feedback.textContent='こたえを入力するか、「ヒント」「答えを見る」を使ってください。';feedback.scrollIntoView({behavior:'smooth',block:'center'});return}checked=true;checkBtn.disabled=true;hintBtn.disabled=true;showAnswerBtn.disabled=true;checkBtn.classList.add('hidden');hintBtn.classList.add('hidden');showAnswerBtn.classList.add('hidden');nextBtn.classList.remove('hidden');nextBtn.focus();if(user===correct){score++;feedback.className='feedback ok';feedback.textContent=hintUsed?`〇 正解です！ヒントを使って、「${item.kanji}」を「${item.reading}」と読めました。`:`〇 正解です！「${item.kanji}」は「${item.reading}」です。`;feedback.scrollIntoView({behavior:'smooth',block:'center'})}else{mistakes.push(item);feedback.className='feedback ng';feedback.textContent=`× ちがいます。正解は「${item.reading}」です。`;feedback.scrollIntoView({behavior:'smooth',block:'center'})}}
+function showHint(){if(checked)return;const item=quizItems[currentIndex];hintUsed=true;const first=item.reading.charAt(0);const masked=first+'＿'.repeat(Math.max(item.reading.length-1,1));feedback.className='feedback ok';feedback.textContent=`ヒント：${masked}（${item.reading.length}文字）`;feedback.scrollIntoView({behavior:'smooth',block:'center'});answerInput.focus()}
+function showAnswer(){if(checked)return;const item=quizItems[currentIndex];answerShown=true;checked=true;checkBtn.disabled=true;hintBtn.disabled=true;showAnswerBtn.disabled=true;checkBtn.classList.add('hidden');hintBtn.classList.add('hidden');showAnswerBtn.classList.add('hidden');nextBtn.classList.remove('hidden');nextBtn.focus();mistakes.push(item);feedback.className='feedback ng';feedback.textContent=`答え：${item.reading}`;feedback.scrollIntoView({behavior:'smooth',block:'center'});answerInput.value=item.reading}
+function nextQuestion(){if(!checked)return;currentIndex++;if(currentIndex>=quizItems.length){showResults();return}renderQuestion();answerInput.focus()}
+function showResults(){quizCard.classList.add('hidden');resultCard.classList.remove('hidden');scoreText.textContent=`${quizItems.length}問中 ${score}問正解`;mistakeList.innerHTML='';if(mistakes.length===0){const li=document.createElement('li');li.textContent='全問正解です。すばらしいです。';mistakeList.appendChild(li);retryWrongBtn.disabled=true}else{retryWrongBtn.disabled=false;mistakes.forEach(item=>{const li=document.createElement('li');li.textContent=`${item.kanji} → ${item.reading}`;mistakeList.appendChild(li)})}}
+startBtn.addEventListener('click',startQuizFromSettings);checkBtn.addEventListener('click',checkAnswer);hintBtn.addEventListener('click',showHint);showAnswerBtn.addEventListener('click',showAnswer);nextBtn.addEventListener('click',nextQuestion);restartBtn.addEventListener('click',()=>{quizCard.classList.add('hidden');resultCard.classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})});retryWrongBtn.addEventListener('click',()=>{if(mistakes.length>0)buildQuiz(shuffle(mistakes))});newQuizBtn.addEventListener('click',()=>{resultCard.classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})});answerInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!checked)checkAnswer();}});
+</script>
+</body>
+</html>
