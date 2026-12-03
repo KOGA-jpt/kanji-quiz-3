@@ -12,10 +12,11 @@
     button,input,select{font:inherit}.tabBtn,button{border:none;border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:700}.tabBtn.active,.primary{background:var(--accent);color:#fff}.tabBtn:not(.active),.secondary{background:#e5ecf8;color:#1e3a8a}.ghost{background:#eef2f7;color:#334155}
     .panel{display:block}.hidden{display:none !important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vocabGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}@media(max-width:700px){.grid,.vocabGrid{grid-template-columns:1fr}.question{font-size:2rem}}
     label{display:block;font-weight:700;margin-bottom:6px} input,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+    .languageBox{margin-top:14px;margin-bottom:16px;max-width:460px;padding:15px 16px;background:#eef6ff;border:2px solid #b9d7ff;border-radius:14px}.languageBoxTitle{font-weight:800;color:#1e3a8a;font-size:1.05rem;margin-bottom:2px}.languageBoxText{color:#475569;font-size:.94rem;margin-bottom:10px}.languageBox select{border:1.5px solid #8fbdf5;background:#fff}.languageBox .muted{margin-top:6px}
     .vocabItem{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff}.vocabHeader{width:100%;text-align:left;background:var(--soft);color:var(--text);border-radius:0;padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:1.1rem}.vocabHeader span:last-child{color:var(--sub);font-size:.95rem}
     .vocabBody{display:none;padding:16px;border-top:1px solid var(--border)}.vocabItem.open .vocabBody{display:block}.meaningBlock{margin-bottom:10px}.meaningLabel{font-weight:700;color:#1e3a8a;margin-bottom:2px}
     .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-size:.95rem}.questionBox{text-align:center;padding:16px 10px;background:#f8fbff;border:1px solid #dceaff;border-radius:18px;margin:18px 0}.questionLabel{color:var(--sub);font-size:.95rem;margin-bottom:8px}.question{font-size:2.5rem;font-weight:800;letter-spacing:.06em}
-    .feedback{margin:10px 0 14px;padding:14px;border-radius:14px;font-weight:700;display:none}.ok{background:#ecfdf3;color:var(--ok);border:1px solid #bbf7d0;display:block}.ng{background:#fef2f2;color:var(--ng);border:1px solid #fecaca;display:block}.score{font-size:1.2rem;font-weight:800;margin:6px 0 10px}.resultList{padding-left:1.2em}.muted{color:var(--sub);font-size:.92rem}
+    .feedback{margin-top:14px;padding:14px;border-radius:14px;font-weight:700;display:none}.ok{background:#ecfdf3;color:var(--ok);border:1px solid #bbf7d0;display:block}.ng{background:#fef2f2;color:var(--ng);border:1px solid #fecaca;display:block}.score{font-size:1.2rem;font-weight:800;margin:6px 0 10px}.resultList{padding-left:1.2em}.muted{color:var(--sub);font-size:.92rem}
   </style>
 </head>
 <body>
@@ -32,7 +33,23 @@
   <div class="panel" id="vocabPanel">
     <div class="card">
       <h2>語彙カード</h2>
-      <div class="sub">単語をタップすると、読み・やさしい日本語・中国語・ベトナム語・ネパール語・シンハラ語・英語が表示されます。</div>
+      <div class="sub">単語をタップすると、読み・やさしい日本語・選んだ言語の意味が表示されます。</div>
+      <div class="languageBox">
+        <div class="languageBoxTitle">翻訳する言語を選んでください</div>
+        <div class="languageBoxText">自分が使いたい言語を選ぶと、その言語の意味が表示されます。</div>
+        <label for="languageSelect">翻訳言語</label>
+        <select id="languageSelect">
+          <option value="zh">中文（中国語）</option>
+          <option value="vi">Tiếng Việt（ベトナム語）</option>
+          <option value="ne">नेपाली（ネパール語）</option>
+          <option value="si">සිංහල（シンハラ語）</option>
+          <option value="my">မြန်မာဘာသာ（ミャンマー語）</option>
+          <option value="mn">Монгол（モンゴル語）</option>
+          <option value="en">English（英語）</option>
+          <option value="all">すべて表示</option>
+        </select>
+        <div class="muted">※ 選んだ言語はこの端末に保存されます。</div>
+      </div>
       <label for="searchInput">語彙検索</label>
       <input id="searchInput" type="text" placeholder="漢字・読み・意味で検索" />
       <div class="controls">
@@ -65,7 +82,7 @@
       <input id="answerInput" type="text" placeholder="ひらがなで入力" autocomplete="off" />
       <div class="muted">※ ひらがなで入力してください。</div>
       <div class="controls"><button class="primary" id="checkBtn">答え合わせ</button><button class="secondary" id="hintBtn">ヒント</button><button class="secondary" id="showAnswerBtn">答えを見る</button><button class="secondary hidden" id="nextBtn">次の問題へ</button><button class="ghost" id="restartBtn">最初に戻る</button></div>
-    </div>
+      </div>
 
     <div class="card hidden" id="resultCard">
       <h2>結果</h2>
@@ -79,75 +96,115 @@
 </div>
 <script>
 const WORDS = [
-{kanji:"深刻",reading:"しんこく",jp:"問題がとても重く、大変なようす。",zh:"严重",vi:"nghiêm trọng",ne:"गम्भीर",si:"බරපතළ",en:"serious; grave"},
-{kanji:"山奥",reading:"やまおく",jp:"山のずっと中のほう。",zh:"深山，山里深处",vi:"vùng sâu trong núi",ne:"पहाडको भित्री भाग",si:"කඳු අභ්‍යන්තරය",en:"deep in the mountains"},
-{kanji:"登山道",reading:"とざんどう",jp:"山に登るための道。",zh:"登山道",vi:"đường leo núi",ne:"पर्वतारोहण बाटो",si:"කඳු නැගීමේ මාර්ගය",en:"mountain trail"},
-{kanji:"山菜採り",reading:"さんさいとり",jp:"山にある食べられる草や植物を取ること。",zh:"采山菜",vi:"hái rau rừng",ne:"जङ्गली साग टिप्नु",si:"වනයේ කෑ හැකි පැළෑටි එකතු කිරීම",en:"picking edible wild plants"},
-{kanji:"市街地",reading:"しがいち",jp:"町や市の建物が多く集まっている場所。",zh:"市区，市街地",vi:"khu đô thị",ne:"सहरी क्षेत्र",si:"නාගරික ප්‍රදේශය",en:"urban area"},
-{kanji:"目撃",reading:"もくげき",jp:"実際にその場で見ること。",zh:"目击",vi:"chứng kiến",ne:"आँखैले देख्नु",si:"සෘජුව දැකීම",en:"witnessing; sighting"},
-{kanji:"山間部",reading:"さんかんぶ",jp:"山に囲まれた地域。",zh:"山区",vi:"vùng núi",ne:"पर्वतीय क्षेत्र",si:"කඳුකර ප්‍රදේශය",en:"mountainous area"},
-{kanji:"地域社会",reading:"ちいきしゃかい",jp:"その地域で生活する人たちの集まり。",zh:"地区社会，地方社会",vi:"cộng đồng địa phương",ne:"स्थानीय समाज",si:"ප්‍රාදේශීය සමාජය",en:"local community"},
-{kanji:"環境省",reading:"かんきょうしょう",jp:"環境を守ることなどを担当する国の役所。",zh:"环境省",vi:"Bộ Môi trường",ne:"पर्यावरण मन्त्रालय",si:"පරිසර අමාත්‍යාංශය",en:"Ministry of the Environment"},
-{kanji:"速報値",reading:"そくほうち",jp:"正式決定の前に早く知らせる数字。",zh:"快报数值",vi:"số liệu sơ bộ",ne:"प्रारम्भिक आँकडा",si:"ඉක්මන් ප්‍රකාශිත අගය",en:"preliminary figure"},
-{kanji:"人的被害",reading:"じんてきひがい",jp:"人がけがをしたり、亡くなったりする被害。",zh:"人员伤害",vi:"thiệt hại về người",ne:"मानवीय क्षति",si:"මනුෂ්‍ය හානි",en:"human casualties"},
-{kanji:"死亡",reading:"しぼう",jp:"死ぬこと。",zh:"死亡",vi:"tử vong",ne:"मृत्यु",si:"මරණය",en:"death"},
-{kanji:"過去最多",reading:"かこさいた",jp:"これまででいちばん多いこと。",zh:"历史最多",vi:"cao nhất từ trước đến nay",ne:"अहिलेसम्मकै सबैभन्दा धेरै",si:"ඉතිහාසයේ වැඩිම",en:"highest on record"},
-{kanji:"上回る",reading:"うわまわる",jp:"それより多くなる。高くなる。",zh:"超过",vi:"vượt qua",ne:"नाघ्नु; बढी हुनु",si:"ඉක්මවා යාම",en:"exceed; surpass"},
-{kanji:"東北地方",reading:"とうほくちほう",jp:"日本の北東部の地域。",zh:"东北地方",vi:"vùng Đông Bắc",ne:"तोहोकु क्षेत्र",si:"තෝහොකු ප්‍රදේශය",en:"Tohoku region"},
-{kanji:"集中する",reading:"しゅうちゅうする",jp:"一つの場所や時期に多く集まる。",zh:"集中",vi:"tập trung",ne:"केन्द्रित हुनु",si:"එක් තැනකට එකතු වීම",en:"concentrate; cluster"},
-{kanji:"出没",reading:"しゅつぼつ",jp:"あちらこちらに現れること。",zh:"出没",vi:"xuất hiện",ne:"जताततै देखा पर्नु",si:"අතරින් අතර පෙනී සිටීම",en:"appearance; frequent sightings"},
-{kanji:"件数",reading:"けんすう",jp:"起こったことの数。",zh:"件数",vi:"số vụ",ne:"घटनाको संख्या",si:"සිද්ධි ගණන",en:"number of cases"},
-{kanji:"自治体",reading:"じちたい",jp:"県や市や町などの地方公共団体。",zh:"地方自治体",vi:"chính quyền địa phương",ne:"स्थानीय निकाय",si:"පළාත් පාලන ආයතනය",en:"local government"},
-{kanji:"対策",reading:"たいさく",jp:"問題を解決したり防いだりするための方法。",zh:"对策",vi:"biện pháp đối phó",ne:"उपाय; प्रतिरोधात्मक कदम",si:"ප්‍රතිකාරක ක්‍රියාමාර්ග",en:"countermeasure; measure"},
-{kanji:"捕獲",reading:"ほかく",jp:"動物などをつかまえること。",zh:"捕获",vi:"bắt giữ",ne:"समात्नु; नियन्त्रणमा लिनु",si:"අල්ලා ගැනීම",en:"capture"},
-{kanji:"統計",reading:"とうけい",jp:"数を集めてまとめた資料や数字。",zh:"统计",vi:"thống kê",ne:"तथ्याङ्क",si:"සංඛ්‍යාලේඛන",en:"statistics"},
-{kanji:"個体数",reading:"こたいすう",jp:"ある動物が何頭いるかという数。",zh:"个体数量",vi:"số lượng cá thể",ne:"व्यक्तिगत जनावरको संख्या",si:"පුද්ගල සතුන්ගේ සංඛ්‍යාව",en:"population size; number of individuals"},
-{kanji:"鳥獣保護管理法",reading:"ちょうじゅうほごかんりほう",jp:"野生の鳥や動物を守り、管理するための法律。",zh:"鸟兽保护管理法",vi:"Luật Bảo vệ và Quản lý Chim thú Hoang dã",ne:"वन्यजन्तु संरक्षण तथा व्यवस्थापन कानुन",si:"වනජීවී ආරක්ෂා හා කළමනාකරණ නීතිය",en:"Wildlife Protection and Management Act"},
-{kanji:"指定管理鳥獣",reading:"していかんりちょうじゅう",jp:"国が特に管理の対象と決めた野生動物。",zh:"指定管理鸟兽",vi:"động vật hoang dã được chỉ định quản lý",ne:"निर्दिष्ट व्यवस्थापन वन्यजन्तु",si:"නිශ්චිතව කළමනාකරණයට නියමිත වනජීවී",en:"designated wildlife for management"},
-{kanji:"保護",reading:"ほご",jp:"守ること。",zh:"保护",vi:"bảo vệ",ne:"संरक्षण",si:"ආරක්ෂාව",en:"protection"},
-{kanji:"ガイドライン",reading:"がいどらいん",jp:"行動や判断のための基本的な考え方。",zh:"指导方针",vi:"hướng dẫn",ne:"मार्गनिर्देशन",si:"මාර්ගෝපදේශය",en:"guideline"},
-{kanji:"改定",reading:"かいてい",jp:"決まりや内容を直して変えること。",zh:"修订",vi:"sửa đổi",ne:"संशोधन",si:"සංශෝධනය",en:"revision"},
-{kanji:"方針",reading:"ほうしん",jp:"これからどう進めるかという考え。",zh:"方针",vi:"phương châm, chính sách",ne:"नीति; दिशा",si:"ප්‍රතිපත්තිය",en:"policy; course of action"},
-{kanji:"猟銃",reading:"りょうじゅう",jp:"動物をとるために使う銃。",zh:"猎枪",vi:"súng săn",ne:"शिकार बन्दुक",si:"දඩයම් තුවක්කුව",en:"hunting rifle"},
-{kanji:"緊急銃猟",reading:"きんきゅうじゅうりょう",jp:"危険なときに急いで行う銃による猟。",zh:"紧急枪猎",vi:"săn bắn khẩn cấp bằng súng",ne:"आपत्कालीन बन्दुक शिकार",si:"හදිසි තුවක්කු දඩයම",en:"emergency firearm hunting"},
-{kanji:"整備",reading:"せいび",jp:"必要なものを整えて使えるようにすること。",zh:"整备，完善",vi:"chuẩn bị, hoàn thiện",ne:"व्यवस्था मिलाउनु; तयारी गर्नु",si:"සකස් කිරීම; යථා තත්ත්වයට ගෙන ඒම",en:"preparation; development"},
-{kanji:"政府",reading:"せいふ",jp:"国を動かすしくみや組織。",zh:"政府",vi:"chính phủ",ne:"सरकार",si:"රජය",en:"government"},
-{kanji:"ロードマップ",reading:"ろーどまっぷ",jp:"目標までの進め方を段階的に示した計画。",zh:"路线图",vi:"lộ trình",ne:"कार्ययोजना; मार्गचित्र",si:"මාර්ගසටහන",en:"roadmap"},
-{kanji:"生態系",reading:"せいたいけい",jp:"生き物どうしや自然がつながって成り立つしくみ。",zh:"生态系统",vi:"hệ sinh thái",ne:"पारिस्थितिक प्रणाली",si:"පරිසර පද්ධතිය",en:"ecosystem"},
-{kanji:"支える",reading:"ささえる",jp:"成り立つように助ける。",zh:"支撑",vi:"hỗ trợ, nâng đỡ",ne:"समर्थन गर्नु",si:"ආධාර වීම; තබාගැනීම",en:"support; sustain"},
-{kanji:"野生動物",reading:"やせいどうぶつ",jp:"自然の中で生きている動物。",zh:"野生动物",vi:"động vật hoang dã",ne:"वन्यजन्तु",si:"වනයේ ජීවත් වන සත්ව",en:"wild animal"},
-{kanji:"生活圏",reading:"せいかつけん",jp:"人がふだん生活している場所の範囲。",zh:"生活圈",vi:"phạm vi sinh hoạt",ne:"बसोबास क्षेत्र",si:"ජීවන වටපිටාව",en:"living area; human habitation zone"},
-{kanji:"生息域",reading:"せいそくいき",jp:"動物が生きている場所の範囲。",zh:"栖息地范围",vi:"phạm vi sinh sống",ne:"वासस्थान क्षेत्र",si:"වාසස්ථාන ප්‍රදේශය",en:"habitat range"},
-{kanji:"棲み分け",reading:"すみわけ",jp:"同じ場所で争わないように、生活する場所を分けること。",zh:"划分栖息范围，共处分区",vi:"phân chia khu sinh sống",ne:"बसोबास क्षेत्र छुट्याएर बस्नु",si:"වාස ප්‍රදේශ වෙන්කර ජීවත් වීම",en:"zoning; separation of habitats"},
-{kanji:"行政",reading:"ぎょうせい",jp:"国や地方自治体が行う仕事やしくみ。",zh:"行政",vi:"hành chính",ne:"प्रशासन",si:"පරිපාලනය",en:"administration"},
-{kanji:"研究機関",reading:"けんきゅうきかん",jp:"研究を行う大学や施設など。",zh:"研究机构",vi:"cơ quan nghiên cứu",ne:"अनुसन्धान संस्था",si:"පර්යේෂණ ආයතනය",en:"research institution"},
-{kanji:"連携",reading:"れんけい",jp:"関係する人や組織が協力して進めること。",zh:"合作，联携",vi:"phối hợp, liên kết",ne:"समन्वय; सहकार्य",si:"සම්බන්ධ වී එක්ව ක්‍රියා කිරීම",en:"cooperation; coordination"},
-{kanji:"人里",reading:"ひとざと",jp:"人が住んでいる村や家のある場所。",zh:"有人居住区，村落",vi:"khu dân cư, làng xóm",ne:"मानिस बसोबास गर्ने बस्ती",si:"මිනිසුන් වසන ගම්මාන",en:"human settlement; inhabited area"},
-{kanji:"ドングリ",reading:"どんぐり",jp:"ならなどの木になる実。",zh:"橡子",vi:"quả sồi",ne:"ओकको फल",si:"ඕක් ගෙඩිය",en:"acorn"},
-{kanji:"集落",reading:"しゅうらく",jp:"家が集まってできている小さな村。",zh:"聚落，村落",vi:"xóm, làng nhỏ",ne:"बस्ती",si:"කුඩා ගම්බද පදිංචි කලාපය",en:"settlement; hamlet"},
-{kanji:"放置",reading:"ほうち",jp:"そのままにしておくこと。",zh:"放置",vi:"để mặc, bỏ mặc",ne:"छोडेर राख्नु",si:"අත්හැර දමා තැබීම",en:"leaving unattended"},
-{kanji:"収穫",reading:"しゅうかく",jp:"作物や果物を取り入れること。",zh:"收获",vi:"thu hoạch",ne:"कटनी; बाली उठाउनु",si:"අස්වැන්න නෙළීම",en:"harvest"},
-{kanji:"共存",reading:"きょうぞん",jp:"いっしょに安全に生きていくこと。",zh:"共存",vi:"cùng tồn tại",ne:"सहअस्तित्व",si:"සහජීවනය",en:"coexistence"},
-{kanji:"排除",reading:"はいじょ",jp:"中から取りのぞくこと。",zh:"排除",vi:"loại bỏ",ne:"हटाउनु; बाहिर निकाल्नु",si:"ඉවත් කිරීම",en:"elimination; exclusion"}
+{kanji:"深刻",reading:"しんこく",jp:"問題がとても重く、大変なようす。",zh:"严重",vi:"nghiêm trọng",ne:"गम्भीर",si:"බරපතළ",en:"serious; grave",my:"ပြင်းထန်သော",mn:"ноцтой"},
+{kanji:"山奥",reading:"やまおく",jp:"山のずっと中のほう。",zh:"深山，山里深处",vi:"vùng sâu trong núi",ne:"पहाडको भित्री भाग",si:"කඳු අභ්‍යන්තරය",en:"deep in the mountains",my:"တောင်အတွင်းပိုင်း",mn:"уулын гүн"},
+{kanji:"登山道",reading:"とざんどう",jp:"山に登るための道。",zh:"登山道",vi:"đường leo núi",ne:"पर्वतारोहण बाटो",si:"කඳු නැගීමේ මාර්ගය",en:"mountain trail",my:"တောင်တက်လမ်း",mn:"уулын жим"},
+{kanji:"山菜採り",reading:"さんさいとり",jp:"山にある食べられる草や植物を取ること。",zh:"采山菜",vi:"hái rau rừng",ne:"जङ्गली साग टिप्नु",si:"වනයේ කෑ හැකි පැළෑටි එකතු කිරීම",en:"picking edible wild plants",my:"စားသုံးနိုင်သော တောရိုင်းအပင်များ ခူးဆွတ်ခြင်း",mn:"идэж болох зэрлэг ургамал түүх"},
+{kanji:"市街地",reading:"しがいち",jp:"町や市の建物が多く集まっている場所。",zh:"市区，市街地",vi:"khu đô thị",ne:"सहरी क्षेत्र",si:"නාගරික ප්‍රදේශය",en:"urban area",my:"မြို့ပြဧရိယာ",mn:"хот суурин газар"},
+{kanji:"目撃",reading:"もくげき",jp:"実際にその場で見ること。",zh:"目击",vi:"chứng kiến",ne:"आँखैले देख्नु",si:"සෘජුව දැකීම",en:"witnessing; sighting",my:"မျက်မြင်တွေ့ရှိခြင်း",mn:"нүдээр харах"},
+{kanji:"山間部",reading:"さんかんぶ",jp:"山に囲まれた地域。",zh:"山区",vi:"vùng núi",ne:"पर्वतीय क्षेत्र",si:"කඳුකර ප්‍රදේශය",en:"mountainous area",my:"တောင်တန်းဒေသ",mn:"уулархаг бүс"},
+{kanji:"地域社会",reading:"ちいきしゃかい",jp:"その地域で生活する人たちの集まり。",zh:"地区社会，地方社会",vi:"cộng đồng địa phương",ne:"स्थानीय समाज",si:"ප්‍රාදේශීය සමාජය",en:"local community",my:"ဒေသခံလူမှုအသိုင်းအဝိုင်း",mn:"орон нутгийн нийгэмлэг"},
+{kanji:"環境省",reading:"かんきょうしょう",jp:"環境を守ることなどを担当する国の役所。",zh:"环境省",vi:"Bộ Môi trường",ne:"पर्यावरण मन्त्रालय",si:"පරිසර අමාත්‍යාංශය",en:"Ministry of the Environment",my:"ပတ်ဝန်းကျင်ဝန်ကြီးဌာန",mn:"Байгаль орчны яам"},
+{kanji:"速報値",reading:"そくほうち",jp:"正式決定の前に早く知らせる数字。",zh:"快报数值",vi:"số liệu sơ bộ",ne:"प्रारम्भिक आँकडा",si:"ඉක්මන් ප්‍රකාශිත අගය",en:"preliminary figure",my:"ပဏာမထုတ်ပြန်ကိန်းဂဏန်း",mn:"урьдчилсан тоо мэдээ"},
+{kanji:"人的被害",reading:"じんてきひがい",jp:"人がけがをしたり、亡くなったりする被害。",zh:"人员伤害",vi:"thiệt hại về người",ne:"मानवीय क्षति",si:"මනුෂ්‍ය හානි",en:"human casualties",my:"လူထိခိုက်ဒဏ်ရာရမှုနှင့် သေဆုံးမှု",mn:"хүний амь нас, эрүүл мэндэд учирсан хохирол"},
+{kanji:"死亡",reading:"しぼう",jp:"死ぬこと。",zh:"死亡",vi:"tử vong",ne:"मृत्यु",si:"මරණය",en:"death",my:"သေဆုံးခြင်း",mn:"нас барах"},
+{kanji:"過去最多",reading:"かこさいた",jp:"これまででいちばん多いこと。",zh:"历史最多",vi:"cao nhất từ trước đến nay",ne:"अहिलेसम्मकै सबैभन्दा धेरै",si:"ඉතිහාසයේ වැඩිම",en:"highest on record",my:"ယခင်ကထက် အများဆုံး",mn:"урьд өмнөх хамгийн их"},
+{kanji:"上回る",reading:"うわまわる",jp:"それより多くなる。高くなる。",zh:"超过",vi:"vượt qua",ne:"नाघ्नु; बढी हुनु",si:"ඉක්මවා යාම",en:"exceed; surpass",my:"ကျော်လွန်သည်",mn:"давах"},
+{kanji:"東北地方",reading:"とうほくちほう",jp:"日本の北東部の地域。",zh:"东北地方",vi:"vùng Đông Bắc",ne:"तोहोकु क्षेत्र",si:"තෝහොකු ප්‍රදේශය",en:"Tohoku region",my:"ဂျပန်နိုင်ငံ အရှေ့မြောက်ဒေသ",mn:"Японы зүүн хойд бүс"},
+{kanji:"集中する",reading:"しゅうちゅうする",jp:"一つの場所や時期に多く集まる。",zh:"集中",vi:"tập trung",ne:"केन्द्रित हुनु",si:"එක් තැනකට එකතු වීම",en:"concentrate; cluster",my:"စုဝေးသည်",mn:"төвлөрөх"},
+{kanji:"出没",reading:"しゅつぼつ",jp:"あちらこちらに現れること。",zh:"出没",vi:"xuất hiện",ne:"जताततै देखा पर्नु",si:"අතරින් අතර පෙනී සිටීම",en:"appearance; frequent sightings",my:"နေရာအနှံ့ ပေါ်လာခြင်း",mn:"энд тэнд үзэгдэх"},
+{kanji:"件数",reading:"けんすう",jp:"起こったことの数。",zh:"件数",vi:"số vụ",ne:"घटनाको संख्या",si:"සිද්ධි ගණන",en:"number of cases",my:"ဖြစ်ရပ်အရေအတွက်",mn:"тохиолдлын тоо"},
+{kanji:"自治体",reading:"じちたい",jp:"県や市や町などの地方公共団体。",zh:"地方自治体",vi:"chính quyền địa phương",ne:"स्थानीय निकाय",si:"පළාත් පාලන ආයතනය",en:"local government",my:"ဒေသန္တရအုပ်ချုပ်ရေးအဖွဲ့",mn:"орон нутгийн захиргаа"},
+{kanji:"対策",reading:"たいさく",jp:"問題を解決したり防いだりするための方法。",zh:"对策",vi:"biện pháp đối phó",ne:"उपाय; प्रतिरोधात्मक कदम",si:"ප්‍රතිකාරක ක්‍රියාමාර්ග",en:"countermeasure; measure",my:"ဖြေရှင်းကာကွယ်ရေးနည်းလမ်း",mn:"арга хэмжээ"},
+{kanji:"捕獲",reading:"ほかく",jp:"動物などをつかまえること。",zh:"捕获",vi:"bắt giữ",ne:"समात्नु; नियन्त्रणमा लिनु",si:"අල්ලා ගැනීම",en:"capture",my:"ဖမ်းဆီးခြင်း",mn:"барих"},
+{kanji:"統計",reading:"とうけい",jp:"数を集めてまとめた資料や数字。",zh:"统计",vi:"thống kê",ne:"तथ्याङ्क",si:"සංඛ්‍යාලේඛන",en:"statistics",my:"စာရင်းအင်း",mn:"статистик"},
+{kanji:"個体数",reading:"こたいすう",jp:"ある動物が何頭いるかという数。",zh:"个体数量",vi:"số lượng cá thể",ne:"व्यक्तिगत जनावरको संख्या",si:"පුද්ගල සතුන්ගේ සංඛ්‍යාව",en:"population size; number of individuals",my:"တိရစ္ဆာန်ကောင်ရေ",mn:"бодгалийн тоо"},
+{kanji:"鳥獣保護管理法",reading:"ちょうじゅうほごかんりほう",jp:"野生の鳥や動物を守り、管理するための法律。",zh:"鸟兽保护管理法",vi:"Luật Bảo vệ và Quản lý Chim thú Hoang dã",ne:"वन्यजन्तु संरक्षण तथा व्यवस्थापन कानुन",si:"වනජීවී ආරක්ෂා හා කළමනාකරණ නීතිය",en:"Wildlife Protection and Management Act",my:"တောရိုင်းငှက်နှင့် တိရစ္ဆာန် ကာကွယ်စီမံရေးဥပဒေ",mn:"зэрлэг шувуу, амьтныг хамгаалах, зохицуулах хууль"},
+{kanji:"指定管理鳥獣",reading:"していかんりちょうじゅう",jp:"国が特に管理の対象と決めた野生動物。",zh:"指定管理鸟兽",vi:"động vật hoang dã được chỉ định quản lý",ne:"निर्दिष्ट व्यवस्थापन वन्यजन्तु",si:"නිශ්චිතව කළමනාකරණයට නියමිත වනජීවී",en:"designated wildlife for management",my:"စီမံထိန်းချုပ်ရန် သတ်မှတ်ထားသော တောရိုင်းတိရစ္ဆာန်များ",mn:"тусгайлан зохицуулахаар тогтоосон зэрлэг амьтад"},
+{kanji:"保護",reading:"ほご",jp:"守ること。",zh:"保护",vi:"bảo vệ",ne:"संरक्षण",si:"ආරක්ෂාව",en:"protection",my:"ကာကွယ်ခြင်း",mn:"хамгаалах"},
+{kanji:"ガイドライン",reading:"がいどらいん",jp:"行動や判断のための基本的な考え方。",zh:"指导方针",vi:"hướng dẫn",ne:"मार्गनिर्देशन",si:"මාර්ගෝපදේශය",en:"guideline",my:"လမ်းညွှန်ချက်",mn:"удирдамж"},
+{kanji:"改定",reading:"かいてい",jp:"決まりや内容を直して変えること。",zh:"修订",vi:"sửa đổi",ne:"संशोधन",si:"සංශෝධනය",en:"revision",my:"ပြင်ဆင်သတ်မှတ်ခြင်း",mn:"шинэчлэн өөрчлөх"},
+{kanji:"方針",reading:"ほうしん",jp:"これからどう進めるかという考え。",zh:"方针",vi:"phương châm, chính sách",ne:"नीति; दिशा",si:"ප්‍රතිපත්තිය",en:"policy; course of action",my:"မူဝါဒ",mn:"бодлогын чиглэл"},
+{kanji:"猟銃",reading:"りょうじゅう",jp:"動物をとるために使う銃。",zh:"猎枪",vi:"súng săn",ne:"शिकार बन्दुक",si:"දඩයම් තුවක්කුව",en:"hunting rifle",my:"အမဲလိုက်သေနတ်",mn:"ангийн буу"},
+{kanji:"緊急銃猟",reading:"きんきゅうじゅうりょう",jp:"危険なときに急いで行う銃による猟。",zh:"紧急枪猎",vi:"săn bắn khẩn cấp bằng súng",ne:"आपत्कालीन बन्दुक शिकार",si:"හදිසි තුවක්කු දඩයම",en:"emergency firearm hunting",my:"အရေးပေါ် သေနတ်ဖြင့် တိရစ္ဆာန်ဖမ်းဆီးသတ်ဖြတ်ခြင်း",mn:"онцгой үед буугаар агнах"},
+{kanji:"整備",reading:"せいび",jp:"必要なものを整えて使えるようにすること。",zh:"整备，完善",vi:"chuẩn bị, hoàn thiện",ne:"व्यवस्था मिलाउनु; तयारी गर्नु",si:"සකස් කිරීම; යථා තත්ත්වයට ගෙන ඒම",en:"preparation; development",my:"ပြင်ဆင်စီမံခြင်း",mn:"бэлтгэх, боловсронгуй болгох"},
+{kanji:"政府",reading:"せいふ",jp:"国を動かすしくみや組織。",zh:"政府",vi:"chính phủ",ne:"सरकार",si:"රජය",en:"government",my:"အစိုးရ",mn:"засгийн газар"},
+{kanji:"ロードマップ",reading:"ろーどまっぷ",jp:"目標までの進め方を段階的に示した計画。",zh:"路线图",vi:"lộ trình",ne:"कार्ययोजना; मार्गचित्र",si:"මාර්ගසටහන",en:"roadmap",my:"အဆင့်လိုက် လုပ်ငန်းစီမံချက်",mn:"үе шаттай төлөвлөгөө"},
+{kanji:"生態系",reading:"せいたいけい",jp:"生き物どうしや自然がつながって成り立つしくみ。",zh:"生态系统",vi:"hệ sinh thái",ne:"पारिस्थितिक प्रणाली",si:"පරිසර පද්ධතිය",en:"ecosystem",my:"ဂေဟစနစ်",mn:"экосистем"},
+{kanji:"支える",reading:"ささえる",jp:"成り立つように助ける。",zh:"支撑",vi:"hỗ trợ, nâng đỡ",ne:"समर्थन गर्नु",si:"ආධාර වීම; තබාගැනීම",en:"support; sustain",my:"ထောက်ပံ့သည်",mn:"дэмжих"},
+{kanji:"野生動物",reading:"やせいどうぶつ",jp:"自然の中で生きている動物。",zh:"野生动物",vi:"động vật hoang dã",ne:"वन्यजन्तु",si:"වනයේ ජීවත් වන සත්ව",en:"wild animal",my:"တောရိုင်းတိရစ္ဆာန်",mn:"зэрлэг амьтан"},
+{kanji:"生活圏",reading:"せいかつけん",jp:"人がふだん生活している場所の範囲。",zh:"生活圈",vi:"phạm vi sinh hoạt",ne:"बसोबास क्षेत्र",si:"ජීවන වටපිටාව",en:"living area; human habitation zone",my:"လူတို့၏ နေထိုင်ရာနယ်ပယ်",mn:"хүний амьдрах орчин"},
+{kanji:"生息域",reading:"せいそくいき",jp:"動物が生きている場所の範囲。",zh:"栖息地范围",vi:"phạm vi sinh sống",ne:"वासस्थान क्षेत्र",si:"වාසස්ථාන ප්‍රදේශය",en:"habitat range",my:"တိရစ္ဆာန်တို့၏ နေထိုင်ရာဒေသ",mn:"амьтны тархац нутаг"},
+{kanji:"棲み分け",reading:"すみわけ",jp:"同じ場所で争わないように、生活する場所を分けること。",zh:"划分栖息范围，共处分区",vi:"phân chia khu sinh sống",ne:"बसोबास क्षेत्र छुट्याएर बस्नु",si:"වාස ප්‍රදේශ වෙන්කර ජීවත් වීම",en:"zoning; separation of habitats",my:"နေထိုင်ရာနေရာများ ခွဲခြားခြင်း",mn:"амьдрах орчноо тусгаарлах"},
+{kanji:"行政",reading:"ぎょうせい",jp:"国や地方自治体が行う仕事やしくみ。",zh:"行政",vi:"hành chính",ne:"प्रशासन",si:"පරිපාලනය",en:"administration",my:"အုပ်ချုပ်ရေး",mn:"төрийн захиргаа"},
+{kanji:"研究機関",reading:"けんきゅうきかん",jp:"研究を行う大学や施設など。",zh:"研究机构",vi:"cơ quan nghiên cứu",ne:"अनुसन्धान संस्था",si:"පර්යේෂණ ආයතනය",en:"research institution",my:"သုတေသနအဖွဲ့အစည်း",mn:"судалгааны байгууллага"},
+{kanji:"連携",reading:"れんけい",jp:"関係する人や組織が協力して進めること。",zh:"合作，联携",vi:"phối hợp, liên kết",ne:"समन्वय; सहकार्य",si:"සම්බන්ධ වී එක්ව ක්‍රියා කිරීම",en:"cooperation; coordination",my:"ပူးပေါင်းဆောင်ရွက်ခြင်း",mn:"хамтран ажиллах"},
+{kanji:"人里",reading:"ひとざと",jp:"人が住んでいる村や家のある場所。",zh:"有人居住区，村落",vi:"khu dân cư, làng xóm",ne:"मानिस बसोबास गर्ने बस्ती",si:"මිනිසුන් වසන ගම්මාන",en:"human settlement; inhabited area",my:"လူနေရွာနှင့် အိမ်များရှိရာနေရာ",mn:"хүн амьдардаг суурин"},
+{kanji:"ドングリ",reading:"どんぐり",jp:"ならなどの木になる実。",zh:"橡子",vi:"quả sồi",ne:"ओकको फल",si:"ඕක් ගෙඩිය",en:"acorn",my:"ဝက်သစ်ချသီး",mn:"царсны самар"},
+{kanji:"集落",reading:"しゅうらく",jp:"家が集まってできている小さな村。",zh:"聚落，村落",vi:"xóm, làng nhỏ",ne:"बस्ती",si:"කුඩා ගම්බද පදිංචි කලාපය",en:"settlement; hamlet",my:"ရွာငယ်",mn:"жижиг суурин"},
+{kanji:"放置",reading:"ほうち",jp:"そのままにしておくこと。",zh:"放置",vi:"để mặc, bỏ mặc",ne:"छोडेर राख्नु",si:"අත්හැර දමා තැබීම",en:"leaving unattended",my:"ပစ်ထားခြင်း",mn:"орхих"},
+{kanji:"収穫",reading:"しゅうかく",jp:"作物や果物を取り入れること。",zh:"收获",vi:"thu hoạch",ne:"कटनी; बाली उठाउनु",si:"අස්වැන්න නෙළීම",en:"harvest",my:"ရိတ်သိမ်းခြင်း",mn:"ургац хураах"},
+{kanji:"共存",reading:"きょうぞん",jp:"いっしょに安全に生きていくこと。",zh:"共存",vi:"cùng tồn tại",ne:"सहअस्तित्व",si:"සහජීවනය",en:"coexistence",my:"အတူယှဉ်တွဲနေထိုင်ခြင်း",mn:"зэрэгцэн орших"},
+{kanji:"排除",reading:"はいじょ",jp:"中から取りのぞくこと。",zh:"排除",vi:"loại bỏ",ne:"हटाउनु; बाहिर निकाल्नु",si:"ඉවත් කිරීම",en:"elimination; exclusion",my:"ဖယ်ရှားခြင်း",mn:"зайлуулах"}
 ];
 
-const tabBtns=document.querySelectorAll('.tabBtn');
-const panels=document.querySelectorAll('.panel');
+const tabBtns=document.querySelectorAll('.tabBtn'); const panels=document.querySelectorAll('.panel');
 tabBtns.forEach(btn=>btn.addEventListener('click',()=>{tabBtns.forEach(b=>b.classList.remove('active'));btn.classList.add('active');panels.forEach(p=>p.classList.add('hidden'));const target=document.getElementById(btn.dataset.target);target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});}));
 
 const vocabGrid=document.getElementById('vocabGrid');
+const languageSelect=document.getElementById('languageSelect');
+const LANGUAGES={
+  zh:{label:'中国語',lang:'zh'},
+  vi:{label:'ベトナム語',lang:'vi'},
+  ne:{label:'ネパール語',lang:'ne'},
+  si:{label:'シンハラ語',lang:'si'},
+  my:{label:'ミャンマー語',lang:'my'},
+  mn:{label:'モンゴル語',lang:'mn'},
+  en:{label:'英語',lang:'en'}
+};
+const LANGUAGE_KEYS=Object.keys(LANGUAGES);
+function loadLanguage(){
+  try{
+    const saved=localStorage.getItem('kanjiQuizTranslationLanguage');
+    return [...LANGUAGE_KEYS,'all'].includes(saved)?saved:'en';
+  }catch(e){return 'en'}
+}
+function saveLanguage(lang){
+  try{localStorage.setItem('kanjiQuizTranslationLanguage',lang)}catch(e){}
+}
+let selectedLanguage=loadLanguage();
+languageSelect.value=selectedLanguage;
+
+function translationHtml(w){
+  const block=(key)=>{
+    const info=LANGUAGES[key];
+    return `<div class="meaningBlock"><div class="meaningLabel">${info.label}</div><div lang="${info.lang}">${w[key]}</div></div>`;
+  };
+  return selectedLanguage==='all'
+    ? LANGUAGE_KEYS.map(block).join('')
+    : block(selectedLanguage);
+}
+function getFilteredWords(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  return q?WORDS.filter(w=>Object.values(w).some(v=>String(v).toLowerCase().includes(q))):WORDS;
+}
 function renderVocab(list){
   vocabGrid.innerHTML='';
   list.forEach((w,i)=>{
     const div=document.createElement('div');
     div.className='vocabItem';
-    div.innerHTML=`<button class="vocabHeader" type="button"><span>${i+1}. ${w.kanji}</span><span>タップでひらく</span></button><div class="vocabBody"><div class="meaningBlock"><div class="meaningLabel">読み</div><div>${w.reading}</div></div><div class="meaningBlock"><div class="meaningLabel">やさしい日本語</div><div>${w.jp}</div></div><div class="meaningBlock"><div class="meaningLabel">中国語</div><div>${w.zh}</div></div><div class="meaningBlock"><div class="meaningLabel">ベトナム語</div><div>${w.vi}</div></div><div class="meaningBlock"><div class="meaningLabel">ネパール語</div><div>${w.ne}</div></div><div class="meaningBlock"><div class="meaningLabel">シンハラ語</div><div>${w.si}</div></div><div class="meaningBlock"><div class="meaningLabel">英語</div><div>${w.en}</div></div></div>`;
+    div.innerHTML=`<button class="vocabHeader" type="button"><span>${i+1}. ${w.kanji}</span><span>タップでひらく</span></button><div class="vocabBody"><div class="meaningBlock"><div class="meaningLabel">読み</div><div>${w.reading}</div></div><div class="meaningBlock"><div class="meaningLabel">やさしい日本語</div><div>${w.jp}</div></div>${translationHtml(w)}</div>`;
     div.querySelector('.vocabHeader').addEventListener('click',()=>div.classList.toggle('open'));
     vocabGrid.appendChild(div);
   });
 }
 renderVocab(WORDS);
-document.getElementById('searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const filtered=WORDS.filter(w=>Object.values(w).some(v=>String(v).toLowerCase().includes(q)));renderVocab(filtered);});
+languageSelect.addEventListener('change',()=>{
+  selectedLanguage=languageSelect.value;
+  saveLanguage(selectedLanguage);
+  renderVocab(getFilteredWords());
+});
+document.getElementById('searchInput').addEventListener('input',()=>renderVocab(getFilteredWords()));
 document.getElementById('openAllBtn').addEventListener('click',()=>document.querySelectorAll('.vocabItem').forEach(x=>x.classList.add('open')));
 document.getElementById('closeAllBtn').addEventListener('click',()=>document.querySelectorAll('.vocabItem').forEach(x=>x.classList.remove('open')));
 
